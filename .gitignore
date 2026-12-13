@@ -44,3 +44,7 @@ Library/Application Support/JetBrains/**/options/window.layouts.xml
 Library/Application Support/JetBrains/**/options/project.default.xml
 Library/Application Support/JetBrains/**/tasks/
 Library/Application Support/JetBrains/**/light-edit/
+
+# Skills: lixo e cache de sync de app
+.agents/skills/.trash/
+.agents/skills/synced/

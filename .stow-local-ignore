@@ -24,3 +24,5 @@ _darcs
 ^/COPYING
 
 scripts
+
+\.DS_Store

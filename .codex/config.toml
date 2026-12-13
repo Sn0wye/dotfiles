@@ -1,179 +1,38 @@
-model = "gpt-5.6-sol"
-model_reasoning_effort = "medium"
-approvals_reviewer = "user"
-notify = [
-    "/Users/snowye/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient",
-    "turn-ended",
-]
-approval_policy = "never"
-sandbox_mode = "danger-full-access"
-personality = "pragmatic"
+# Config mínima do Codex. Fica no dotfiles e chega em ~/.codex/config.toml pelo stow.
+# O Codex grava neste arquivo através do symlink, então mudanças feitas pelo app aparecem no git.
+#
+# O Codex não expande ~ nas chaves de [projects] nem de [hooks.state] (testado no 0.174),
+# por isso cada home aparece com o caminho absoluto: /Users/snowye (macOS) e
+# /home/snowye (Linux). Entrada de uma home que não existe na máquina é ignorada.
+# Num PC com outro usuário, duplique as duas entradas com o caminho dele.
 
-[projects."/Users/snowye/code/projects/CloudCertify"]
+# Trust: o Codex não herda trust de pastas acima. Ele procura a entrada da pasta atual,
+# da raiz do repo git e da "project root", que é o ancestral mais próximo com um destes
+# marcadores. Com o único marcador em ~/.codex-root, a project root de tudo abaixo de ~
+# é ~, e a entrada da home vale para todas as pastas dentro dela.
+project_root_markers = [".codex-root"]
+
+[projects."/Users/snowye"]
 trust_level = "trusted"
 
-[projects."/Users/snowye/code/ai-job-search"]
+[projects."/home/snowye"]
 trust_level = "trusted"
 
-[projects."/Users/snowye/code/ez-job-applier"]
-trust_level = "trusted"
+# RTK: reescreve os comandos de shell para passar pelo rtk.
+[[hooks.PreToolUse]]
+matcher = "Bash"
+hooks = [{ type = "command", command = "rtk hook codex" }]
 
-[projects."/Users/snowye/code/projects/Splitty"]
-trust_level = "trusted"
+# Aprovação do hook acima. O hash vem do conteúdo do hook (evento, matcher e comando),
+# não do arquivo nem da máquina. Se o hook mudar, o Codex pede revisão de novo; o hash
+# novo sai em `hooks/list` do `codex app-server` (campo currentHash).
+[hooks.state."/Users/snowye/.codex/config.toml:pre_tool_use:0:0"]
+trusted_hash = "sha256:be6c6fcb2978ea348dd05101efed0afcf00efcbfb5d7e78949108142c875a77d"
 
-[tui]
-status_line = [
-    "current-dir",
-    "model-with-reasoning",
-    "git-branch",
-    "context-used",
-    "used-tokens",
-    "weekly-limit",
-]
+[hooks.state."/home/snowye/.codex/config.toml:pre_tool_use:0:0"]
+trusted_hash = "sha256:be6c6fcb2978ea348dd05101efed0afcf00efcbfb5d7e78949108142c875a77d"
 
-[tui.model_availability_nux]
-"gpt-5.6-sol" = 4
-
-[marketplaces.openai-bundled]
-source_type = "local"
-source = "/Users/snowye/.codex/.tmp/bundled-marketplaces/openai-bundled"
-
-[marketplaces.openai-primary-runtime]
-source_type = "local"
-source = "/Users/snowye/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
-
-[marketplaces.caveman]
-last_updated = "2026-08-21T14:19:32Z"
-last_revision = "2f49f0e1a352aa810e70056b7930aeb0b3d219b4"
-source_type = "git"
-source = "https://github.com/JuliusBrussee/caveman.git"
-
-[marketplaces.claude-plugins-official]
-last_updated = "2026-08-22T01:37:14Z"
-last_revision = "340e33aef211d95769d252324854497af871dafe"
-source_type = "git"
-source = "https://github.com/anthropics/claude-plugins-official.git"
-
-[plugins."visualize@openai-bundled"]
-enabled = true
-
-[plugins."google-calendar@openai-curated"]
-enabled = true
-
-[plugins."slack@openai-curated"]
-enabled = true
-
-[plugins."documents@openai-primary-runtime"]
-enabled = true
-
-[plugins."pdf@openai-primary-runtime"]
-enabled = true
-
-[plugins."spreadsheets@openai-primary-runtime"]
-enabled = true
-
-[plugins."presentations@openai-primary-runtime"]
-enabled = true
-
-[plugins."template-creator@openai-primary-runtime"]
-enabled = true
-
-[plugins."caveman@caveman"]
-enabled = true
-
-[plugins."claude-code-setup@claude-plugins-official"]
-enabled = true
-
-[plugins."frontend-design@claude-plugins-official"]
-enabled = true
-
-[plugins."gopls-lsp@claude-plugins-official"]
-enabled = true
-
-[plugins."typescript-lsp@claude-plugins-official"]
-enabled = true
-
-[plugins."browser@openai-bundled"]
-enabled = true
-
-[plugins."codex-app-tools@openai-bundled"]
-enabled = true
-
-[plugins."computer-use@openai-bundled"]
-enabled = true
-
-[features]
-js_repl = false
-
-[mcp_servers.node_repl]
-args = []
-command = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node_repl"
-startup_timeout_sec = 120
-
-[mcp_servers.node_repl.env]
-NODE_REPL_NATIVE_PIPE_CONNECT_TIMEOUT_MS = "1000"
-NODE_REPL_NODE_MODULE_DIRS = "/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
-NODE_REPL_NODE_PATH = "/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node"
-NODE_REPL_TRUSTED_CODE_PATHS = "/Users/snowye/.codex:/Applications/ChatGPT.app/Contents/Resources/cua_node/lib/node_modules"
-CODEX_HOME = "/Users/snowye/.codex"
-BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab"
-BROWSER_USE_TINYSKY_ENABLED = "0"
-NODE_REPL_INSTRUCTIONS_USE_CASE_BROWSER = "Control the in-app browser in conjunction with the Browser Plugin."
-NODE_REPL_INSTRUCTIONS_USE_CASE_CHROME = "Control the Chrome browser in conjunction with the Chrome Plugin. Prefer this method of controlling Chrome over alternatives (such as Computer Use) unless the user explicitly mentions an alternative."
-NODE_REPL_INSTRUCTIONS_USE_CASE_COMPUTER_USE = "Control desktop apps on macOS through Computer Use."
-BROWSER_USE_CODEX_APP_BUILD_FLAVOR = "prod"
-BROWSER_USE_CODEX_APP_VERSION = "26.825.32147"
-NODE_REPL_TRUSTED_SERVICES = '{"browser":"/Users/snowye/.codex/plugins/cache/openai-bundled/browser/26.825.32147/scripts/browser-service.mjs","sky":"@oai/sky/service"}'
-CODEX_CLI_PATH = "/Applications/ChatGPT.app/Contents/Resources/codex"
-
-[mcp_servers.computer-use]
-command = "./Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"
-args = ["mcp"]
-cwd = "."
-enabled = false
-
-[mcp_servers.cua_repl]
-command = "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
-enabled = false
-
-[shell_environment_policy]
-inherit = "core"
-
-[shell_environment_policy.set]
-NODE_REPL_TRUSTED_BROWSER_CLIENT_SHA256S = "6d25aa7656feac858f3a3bdaea5bcbab0dbfd426c9de8e6931ce90c399ee8e4f,e13fd947e846d3d306e9249dd3c73d14931b6494803dbafb16cef85e6add9506"
-CLAUDE_CODE_USE_GITHUB = "1"
-OPENAI_MODEL = "github:copilot"
-
-[desktop]
-conversationDetailMode = "STEPS_COMMANDS"
-ambient-suggestions-enabled = false
-followUpQueueMode = "queue"
-enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "ultra", "max"]
-worktree-upstream-refresh-mode = "best-effort"
-appearanceTheme = "dark"
-appearanceDarkCodeThemeId = "codex"
-dock-icon-preference = "codex-system"
-usePointerCursors = false
-sansFontSize = 16
-codeFontSize = 14
-appearanceDiffMarkerStyle = "color"
-
-[desktop.appearanceDarkChromeTheme]
-accent = "#0169cc"
-accentSource = "chatgpt"
-contrast = 60
-ink = "#fcfcfc"
-opaqueWindows = false
-surface = "#111111"
-
-[desktop.appearanceDarkChromeTheme.fonts]
-
-[desktop.appearanceDarkChromeTheme.semanticColors]
-diffAdded = "#00a240"
-diffRemoved = "#e02e2a"
-skill = "#b06dff"
-
-[hooks.state]
-
-[hooks.state."/Users/snowye/.codex/hooks.json:pre_tool_use:0:0"]
-trusted_hash = "sha256:611801ec2e3d969b804521d5f231f6581b43d6af10a5b6406fab874286644e3b"
+# Em projeto trusted o sandbox padrão é workspace-write, que bloqueia o histórico do rtk.
+# Aqui o ~ funciona. A pasta de dados do rtk muda: macOS em Library, Linux em .local/share.
+[sandbox_workspace_write]
+writable_roots = ["~/Library/Application Support/rtk", "~/.local/share/rtk"]
